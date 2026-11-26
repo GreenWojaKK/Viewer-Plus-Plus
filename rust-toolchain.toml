@@ -1,0 +1,5 @@
+# Match the toolchain used by the GPUI revision (Zed v1.26.2).
+[toolchain]
+channel = "1.98.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

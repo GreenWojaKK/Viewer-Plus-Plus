@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/viewer-app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# TPUI's components and the views of the file tabs, from the TPUI checkout next to this one.
+tpui = { path = "../TPUI/crates/tpui" }
+viewer = { path = "../TPUI/crates/viewer" }
+viewer-core = { path = "../TPUI/crates/viewer-core" }
+
+async-channel = "2.5.0"
+# Same release as GPUI's Windows platform, so it is built once.
+windows = "0.62.2"
+tempfile = "3.27.0"
+embed-resource = "3.0.12"
+
+# GPUI is pinned to the fork commit TPUI uses, so TPUI's components share its types.
+gpui = { git = "https://github.com/GreenWojaKK/zed", rev = "f941f6a1c26a295c051e2a3776d9897093b3db8c" }
+gpui_platform = { git = "https://github.com/GreenWojaKK/zed", rev = "f941f6a1c26a295c051e2a3776d9897093b3db8c" }
+
+# Keeps debug builds small: line numbers for this workspace, no debug info for dependencies.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# Release optimization with function names and line numbers, for profilers. Build with --profile profiling.
+[profile.profiling]
+inherits = "release"
+debug = "line-tables-only"
