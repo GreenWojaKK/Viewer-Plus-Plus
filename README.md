@@ -6,7 +6,7 @@ Viewer++ browses files in an explorer and tabs: source code, documents and struc
 
 | Files | View and actions |
 |---|---|
-| Source code and configuration files | Line numbers, text selection and copy; syntax colors for Python, Go, Rust, JavaScript, TypeScript, C and C++ with HIP and CUDA, TOML, YAML and INI |
+| Source code and configuration files | Line numbers, text selection and copy; syntax colors for Python, Go, Rust, JavaScript, TypeScript, C and C++ with HIP and CUDA, TOML, YAML, INI, Shell and PowerShell |
 | Markdown | Formatted text, tables, code blocks, local images, links and text selection; Mermaid diagrams open in the image viewer |
 | JSON and JSON Lines | Expandable trees, value paths and full values; key order, duplicate keys and number text are preserved |
 | Parquet and SQLite tables or views | Data grid, schema, full values, find, typed filters, single-column sorting and storage structure |

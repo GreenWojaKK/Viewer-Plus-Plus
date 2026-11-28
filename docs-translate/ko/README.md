@@ -6,7 +6,7 @@ Viewer++는 탐색기와 탭으로 파일을 둘러본다. 소스 코드, 문서
 
 | 파일 | 화면과 동작 |
 |---|---|
-| 소스 코드와 설정 파일 | 줄 번호, 텍스트 선택과 복사. Python, Go, Rust, JavaScript, TypeScript, C·C++(HIP·CUDA 포함), TOML, YAML, INI 구문 색상 |
+| 소스 코드와 설정 파일 | 줄 번호, 텍스트 선택과 복사. Python, Go, Rust, JavaScript, TypeScript, C·C++(HIP·CUDA 포함), TOML, YAML, INI, Shell, PowerShell 구문 색상 |
 | Markdown | 서식 있는 텍스트, 표, 코드 블록, 로컬 이미지, 링크, 텍스트 선택. Mermaid 다이어그램은 이미지 뷰어로 연다 |
 | JSON과 JSON Lines | 펼치는 트리, 값 경로, 전체 값. 키 순서·중복 키·숫자 표기를 보존한다 |
 | Parquet과 SQLite 테이블·뷰 | 데이터 그리드, 스키마, 전체 값, 찾기, 타입별 필터, 단일 열 정렬, 저장 구조 |

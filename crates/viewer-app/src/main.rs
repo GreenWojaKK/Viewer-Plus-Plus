@@ -43,8 +43,10 @@ fn main() {
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
+                // On Windows the app draws the title bar, merged with its toolbar.
                 titlebar: Some(TitlebarOptions {
                     title: Some("Viewer++".into()),
+                    appears_transparent: cfg!(target_os = "windows"),
                     ..Default::default()
                 }),
                 ..Default::default()

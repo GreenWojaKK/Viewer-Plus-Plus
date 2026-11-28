@@ -59,7 +59,7 @@
 ### 코드 문서
 
 - 다음 확장자 파일은 전체 폭을 쓰는 자체 탭에 코드로 열린다: `.py`, `.pyi`, `.go`, `.rs`, `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.inl`, `.hip`, `.cu`, `.cuh`, `.cs`, `.java`, `.kt`, `.swift`, `.lua`, `.php`, `.rb`, `.css`, `.html`, `.xml`, `.sql`, `.sh`, `.bash`, `.ps1`, `.psm1`, `.bat`, `.cmd`, `.cmake`, `.toml`, `.yaml`, `.yml`, `.ini`, `.cfg`, `.conf`, `.txt`. `.gitignore`, `.gitattributes`, `Makefile`, `Dockerfile`도 코드로 열린다.
-- Python, Go, Rust, JavaScript, TypeScript, C·C++(HIP·CUDA 포함), TOML, YAML, INI는 구문 색상을 표시하며 나머지 지원 파일은 일반 텍스트로 표시한다. 코드를 열어도 실행하지 않는다.
+- Python, Go, Rust, JavaScript, TypeScript, C·C++(HIP·CUDA 포함), TOML, YAML, INI, Shell, PowerShell는 구문 색상을 표시하며 나머지 지원 파일은 일반 텍스트로 표시한다. 코드를 열어도 실행하지 않는다.
 - 각 줄은 한 행에 표시한다. `Shift`와 휠로 가로 스크롤한다. 매우 긴 줄에는 생략한 길이를 표시하며, 이 표시까지 선택하면 줄 전체를 복사한다.
 - 드래그로 텍스트를, 더블클릭으로 단어를, 세 번 클릭으로 줄을 선택한다. `Ctrl+A`는 파일 전체를 선택하고 `Ctrl+C`는 원본 줄 끝을 유지해 선택을 복사한다.
 - 방향키, `Page Up`, `Page Down`, `Ctrl+Home`, `Ctrl+End`로 문서를 스크롤한다.

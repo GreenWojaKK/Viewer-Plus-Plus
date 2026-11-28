@@ -239,18 +239,33 @@ impl AppController {
         cx.notify();
     }
 
-    fn render_toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    /// The top bar: the app's name and buttons, the active file's title, and the theme switch. On Windows it is also the
+    /// window's title bar, which drags the window and ends with the window's buttons.
+    fn render_toolbar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         let title = self.viewer.read(cx).active_title();
-        div()
-            .flex_none()
-            .h(TOOLBAR_HEIGHT)
-            .px_2()
-            .flex()
-            .items_center()
-            .gap_2()
-            .bg(theme::surface())
+        let custom_title_bar = cfg!(target_os = "windows");
+        let bar = if custom_title_bar {
+            tpui::title_bar::title_bar(TOOLBAR_HEIGHT)
+        } else {
+            div()
+                .flex_none()
+                .h(TOOLBAR_HEIGHT)
+                .flex()
+                .items_center()
+                .bg(theme::surface())
+        };
+        let controls = custom_title_bar.then(|| tpui::title_bar::window_controls(window));
+        bar.pl_2()
+            .gap_1()
             .border_b_1()
             .border_color(theme::border())
+            .child(
+                div()
+                    .flex_none()
+                    .px_2()
+                    .text_color(theme::text_muted())
+                    .child("Viewer++"),
+            )
             .child(
                 toolbar_button("open-file", "Open File").on_click(cx.listener(
                     |this, _: &ClickEvent, window, cx| this.open_file(&OpenFile, window, cx),
@@ -270,7 +285,14 @@ impl AppController {
                 },
             )))
             .child(div().flex_1())
-            .child(div().min_w_0().truncate().child(title))
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .text_color(theme::text_muted())
+                    .child(title),
+            )
+            .child(div().flex_1())
             .child(
                 toolbar_button("theme-mode", theme::toggle_mode_label())
                     .flex_none()
@@ -280,6 +302,7 @@ impl AppController {
                         cx.notify();
                     })),
             )
+            .children(controls)
     }
 
     fn render_status_bar(&self, cx: &mut Context<Self>) -> Div {
@@ -309,7 +332,7 @@ macro_rules! forward {
 }
 
 impl Render for AppController {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let explorer = self.explorer.read(cx);
         let explorer_refresh = explorer.has_root().then(|| {
             refresh_button("explorer-refresh", explorer.refresh_label())
@@ -344,7 +367,7 @@ impl Render for AppController {
             .font_family(theme::ui_font())
             .text_color(theme::text())
             .text_sm()
-            .child(self.render_toolbar(cx))
+            .child(self.render_toolbar(window, cx))
             .child(
                 div()
                     .flex_1()
@@ -364,14 +387,18 @@ impl Render for AppController {
     }
 }
 
+/// A text button of the top bar: no fill until the pointer is over it. It occludes the title bar's drag area, so a press
+/// on it is a click.
 fn toolbar_button(id: &'static str, label: &'static str) -> Stateful<Div> {
     div()
         .id(id)
-        .px_3()
-        .py_1()
-        .rounded_md()
-        .bg(theme::button())
-        .hover(|style| style.bg(theme::button_hover()))
+        .h(px(26.))
+        .px_2()
+        .flex()
+        .items_center()
+        .rounded_sm()
+        .occlude()
+        .hover(|style| style.bg(theme::hover()))
         .cursor_pointer()
         .child(label)
 }

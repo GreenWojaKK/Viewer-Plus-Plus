@@ -59,7 +59,7 @@ The status bar shows the active path, file-specific information and read status.
 ### Code documents
 
 - A file with one of these extensions opens as code, in a tab of its own that reads across the whole width: `.py`, `.pyi`, `.go`, `.rs`, `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.c`, `.h`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.hh`, `.inl`, `.hip`, `.cu`, `.cuh`, `.cs`, `.java`, `.kt`, `.swift`, `.lua`, `.php`, `.rb`, `.css`, `.html`, `.xml`, `.sql`, `.sh`, `.bash`, `.ps1`, `.psm1`, `.bat`, `.cmd`, `.cmake`, `.toml`, `.yaml`, `.yml`, `.ini`, `.cfg`, `.conf`, `.txt`. `.gitignore`, `.gitattributes`, `Makefile` and `Dockerfile` open as code too.
-- Python, Go, Rust, JavaScript, TypeScript, C and C++ with HIP and CUDA, TOML, YAML and INI have syntax colors; other supported files display as plain text. Opening code does not execute it.
+- Python, Go, Rust, JavaScript, TypeScript, C and C++ with HIP and CUDA, TOML, YAML, INI, Shell and PowerShell have syntax colors; other supported files display as plain text. Opening code does not execute it.
 - Lines stay on one row; use `Shift` with the wheel to scroll horizontally. Very long lines show an omitted-length note. A selection reaching that note copies the whole line.
 - Drag to select text, double-click a word, or triple-click a line. `Ctrl+A` selects the file and `Ctrl+C` copies the selection with its original line endings.
 - Arrow keys, `Page Up`, `Page Down`, `Ctrl+Home` and `Ctrl+End` scroll the document.
