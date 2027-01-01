@@ -82,7 +82,7 @@ The status bar shows the active path, file-specific information and read status.
 
 - A file with the `.json` extension opens as a tree. Objects and arrays expand on a click, or with the arrow keys and `Enter`. Large arrays and objects group their children into expandable ranges.
 - Keys stay in the file's order, duplicates included, and numbers stay as written: `1.10` reads `1.10`.
-- The Value panel shows the selected value's place in the document, such as `$.routes[3].name`, its type and its full text. `Ctrl+C` copies strings without their quotes and escapes, and other values as they stand in the file.
+- The Value panel shows the selected value's place in the document, such as `$.routes[3].name`, its type and its full text. Text in the panel can be [selected](#value-detail). Without a selection, `Ctrl+C` copies strings without their quotes and escapes, and other values as they stand in the file.
 - The file must be JSON as defined by RFC 8259. A file with comments or trailing commas shows the reason with its line and character column.
 
 ### JSON Lines documents
@@ -150,7 +150,8 @@ These tabs provide a data grid, schema, full values and storage structure. Find,
 
 - Select a cell to inspect its full value in the Value panel. Strings retain their line breaks, and Binary values appear as a hex dump. The panel keeps the value when the cell scrolls off screen.
 - Expand `Struct`, `List` or `Map` and select a child to inspect it. The panel shows the source row, column, type and value size.
-- `Ctrl+C` copies the selected cell or node. Strings copy as original text, Binary as lowercase hexadecimal, Null as `null` and other scalars as displayed text. Nested values copy as JSON; Map entries become key/value objects, and nested Binary, non-finite numbers and time values become strings.
+- Drag to select text in the Value panel, double-click a word, or triple-click a line. `Ctrl+A` selects the whole text and `Ctrl+C` copies the selection. A right click offers `Copy` and `Copy Whole Value`.
+- Without a selection, `Ctrl+C` copies the selected cell or node. Strings copy as original text, Binary as lowercase hexadecimal, Null as `null` and other scalars as displayed text. Nested values copy as JSON; Map entries become key/value objects, and nested Binary, non-finite numbers and time values become strings.
 
 ### Row view
 

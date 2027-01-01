@@ -16,7 +16,6 @@ async-channel.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 viewer.workspace = true
-viewer-core.workspace = true
 tpui.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]

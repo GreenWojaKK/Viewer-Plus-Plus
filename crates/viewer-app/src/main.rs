@@ -7,7 +7,7 @@ use gpui::{
     App, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 use gpui_platform::application;
-use viewer::ui::explorer::RefreshExplorer;
+use viewer::explorer::RefreshExplorer;
 use viewer::{CloseAllTabs, CloseTab, Find, FindNext, FindPrevious, NextTab, PreviousTab};
 
 use crate::app::{AppController, OpenFile};

@@ -12,7 +12,6 @@ license = "Apache-2.0"
 # TPUI's components and the views of the file tabs, from the TPUI checkout next to this one.
 tpui = { path = "../TPUI/crates/tpui" }
 viewer = { path = "../TPUI/crates/viewer" }
-viewer-core = { path = "../TPUI/crates/viewer-core" }
 
 async-channel = "2.5.0"
 # Same release as GPUI's Windows platform, so it is built once.

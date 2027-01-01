@@ -1,0 +1,98 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: Viewer-Plus-Plus
+    outputs:
+      tpui: ${{ steps.tpui.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: Viewer-Plus-Plus
+          persist-credentials: false
+      - name: Check out TPUI alongside Viewer++
+        id: tpui
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: GreenWojaKK/TPUI
+          ref: ${{ vars.TPUI_REV || 'main' }}
+          path: TPUI
+          persist-credentials: false
+      - name: Check TPUI workers
+        run: |
+          foreach ($file in 'hwp/Cargo.lock', 'syntax/go.mod') {
+            if (!(Test-Path -LiteralPath "../TPUI/workers/$file")) {
+              throw "The TPUI checkout lacks workers/$file. Set TPUI_REV to a compatible revision."
+            }
+          }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: TPUI/workers/syntax/go.mod
+          cache: false
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Check Rust targets
+        run: cargo clippy --workspace --release --all-targets --locked
+      - name: Run tests
+        run: cargo test --workspace --release --locked
+      - name: Build and stage Windows x64 programs
+        run: |
+          $tag = if ($env:GITHUB_EVENT_NAME -eq 'push') { $env:GITHUB_REF_NAME }
+          ./packaging/windows/stage.ps1 -Tag $tag
+
+      # A signing provider can replace the staged EXEs here, before compression.
+      - name: Compile the installer
+        id: setup
+        run: |
+          $file = ./packaging/windows/setup.ps1
+          "installer=$file" >> $env:GITHUB_OUTPUT
+
+      # Test and hash the final installer after any external signing step.
+      - name: Install, reinstall and uninstall
+        env:
+          INSTALLER: ${{ steps.setup.outputs.installer }}
+        run: |
+          ./packaging/windows/test-install.ps1 -Installer $env:INSTALLER
+          $hash = (Get-FileHash -LiteralPath $env:INSTALLER -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path -Leaf $env:INSTALLER)`n" | Set-Content -NoNewline -Encoding ascii "$env:INSTALLER.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-x64
+          path: |
+            Viewer-Plus-Plus/target/windows/*-setup.exe
+            Viewer-Plus-Plus/target/windows/*-setup.exe.sha256
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-x64
+      - name: Publish the verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TPUI_COMMIT: ${{ needs.build.outputs.tpui }}
+        run: |
+          sha256sum --check ./*-setup.exe.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Viewer++ $GITHUB_REF_NAME" --generate-notes \
+            --notes "Windows x64, unsigned. Built with [TPUI](https://github.com/GreenWojaKK/TPUI/commit/$TPUI_COMMIT)." \
+            ./*-setup.exe ./*-setup.exe.sha256

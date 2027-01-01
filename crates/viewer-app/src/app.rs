@@ -5,13 +5,13 @@ use gpui::{
     ClickEvent, Context, Div, Entity, FocusHandle, PathPromptOptions, Pixels, Stateful, Window,
     actions, div, prelude::*, px,
 };
-use tpui::refresh::{Refresh, refresh_button};
-use tpui::table::text_tooltip;
+use tpui::controls::panel::panel_with;
+use tpui::controls::refresh::{Refresh, refresh_button};
+use tpui::controls::table::text_tooltip;
+use tpui::desktop::usage::{Measured, Reading, UsageMonitor};
 use tpui::theme;
-use tpui::usage::{Measured, Reading, UsageMonitor};
-use viewer::ui::explorer::{ExplorerEvent, ExplorerView, RefreshExplorer};
-use viewer::ui::panel::panel_with;
-use viewer::usage_log::{UsageEvent, file_context};
+use viewer::explorer::{Explorer, ExplorerEvent, RefreshExplorer};
+use viewer::usage::{UsageEvent, file_context};
 use viewer::{
     CloseAllTabs, CloseFind, CloseTab, Find, FindNext, FindPrevious, NextTab, PreviousTab, Viewer,
     ViewerEvent, ViewerOptions,
@@ -31,7 +31,7 @@ const POLL_INTERVAL: Duration = Duration::from_millis(500);
 pub struct AppController {
     focus_handle: FocusHandle,
     viewer: Entity<Viewer>,
-    explorer: Entity<ExplorerView>,
+    explorer: Entity<Explorer>,
     usage: UsageMonitor,
     /// The last reading the user asked for, shown in the status bar. `None` when the system gave none.
     usage_reading: Refresh<Option<Measured>>,
@@ -55,13 +55,14 @@ impl AppController {
             }
         });
 
-        let app_dir = tpui::storage::app_dir("Viewer++");
+        let app_dir = tpui::desktop::storage::app_dir("Viewer++");
         let options = ViewerOptions {
             state_dir: app_dir.clone(),
             tab_bar: true,
         };
         let viewer = cx.new(|cx| Viewer::new(options, window, cx));
         let viewer_events = cx.subscribe(&viewer, |this, _, event: &ViewerEvent, cx| match event {
+            ViewerEvent::TabsEmptied => {}
             ViewerEvent::Usage(event) => this.record_usage_soon(*event, cx),
             ViewerEvent::Activated { path, table } => this.explorer.update(cx, |explorer, cx| {
                 explorer.file_activated(path, table.as_deref(), cx)
@@ -72,21 +73,15 @@ impl AppController {
         let viewer_changes = cx.observe(&viewer, |_, _, cx| cx.notify());
 
         // Opening a file from the explorer uses the same path as Open File.
-        let explorer = cx.new(ExplorerView::new);
+        let explorer = cx.new(Explorer::new);
         let explorer_events =
             cx.subscribe(
                 &explorer,
                 |this, _, event: &ExplorerEvent, cx| match event {
                     ExplorerEvent::Open(source) => this
                         .viewer
-                        .update(cx, |viewer, cx| viewer.open_source(source.clone(), cx)),
-                    ExplorerEvent::OpenDocument(path, kind) => {
-                        this.viewer.update(cx, |viewer, cx| {
-                            viewer.open_document(path.clone(), *kind, cx)
-                        })
-                    }
-                    // Viewer++ keeps no pinned files, so its explorer offers no Pin.
-                    ExplorerEvent::Pin(_) => {}
+                        .update(cx, |viewer, cx| viewer.open(source.clone(), cx)),
+
                     ExplorerEvent::Trashed(path) => this
                         .viewer
                         .update(cx, |viewer, cx| viewer.close_path(path, cx)),
@@ -124,8 +119,9 @@ impl AppController {
             while let Ok(request) = open_requests.recv().await {
                 if this
                     .update_in(cx, |this, window, cx| {
-                        this.viewer
-                            .update(cx, |viewer, cx| viewer.open_path(request.path, cx));
+                        this.viewer.update(cx, |viewer, cx| {
+                            viewer.open(viewer::OpenTarget::Path(request.path), cx)
+                        });
                         if request.bring_forward {
                             window.activate_window();
                         }
@@ -157,8 +153,9 @@ impl AppController {
         self.prompt_for_path(
             false,
             |this, path, cx| {
-                this.viewer
-                    .update(cx, |viewer, cx| viewer.open_path(path, cx))
+                this.viewer.update(cx, |viewer, cx| {
+                    viewer.open(viewer::OpenTarget::Path(path), cx)
+                })
             },
             cx,
         );
@@ -245,7 +242,7 @@ impl AppController {
         let title = self.viewer.read(cx).active_title();
         let custom_title_bar = cfg!(target_os = "windows");
         let bar = if custom_title_bar {
-            tpui::title_bar::title_bar(TOOLBAR_HEIGHT)
+            tpui::desktop::title_bar::title_bar(TOOLBAR_HEIGHT)
         } else {
             div()
                 .flex_none()
@@ -254,7 +251,7 @@ impl AppController {
                 .items_center()
                 .bg(theme::surface())
         };
-        let controls = custom_title_bar.then(|| tpui::title_bar::window_controls(window));
+        let controls = custom_title_bar.then(|| tpui::desktop::title_bar::window_controls(window));
         bar.pl_2()
             .gap_1()
             .border_b_1()

@@ -3,8 +3,8 @@
 
 // Version information. Windows shows FileDescription as the app's name in Default apps, Open with and Task Manager.
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -14,8 +14,8 @@ BEGIN
         BEGIN
             VALUE "FileDescription", "Viewer++"
             VALUE "ProductName", "Viewer++"
-            VALUE "FileVersion", "0.1.0"
-            VALUE "ProductVersion", "0.1.0"
+            VALUE "FileVersion", VERSION_TEXT
+            VALUE "ProductVersion", VERSION_TEXT
             VALUE "InternalName", "viewer-app"
             VALUE "OriginalFilename", "viewer-app.exe"
         END
