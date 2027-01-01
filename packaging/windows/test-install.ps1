@@ -13,6 +13,40 @@ $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Viewer++.lnk'
 $extensions = Get-Content -LiteralPath "$PSScriptRoot\extensions.txt"
 $defaults = @{}
 
+# Read the Unicode shell link directly, independent of the Windows ANSI code page.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
+
+namespace ViewerTest {
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    class ShellLink {}
+
+    [ComImport, Guid("000214F9-0000-0000-C000-000000000046")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellLinkW {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path,
+                     int capacity, IntPtr findData, uint flags);
+    }
+
+    public static class Shortcut {
+        public static string Target(string shortcut) {
+            var link = new ShellLink();
+            try {
+                ((IPersistFile)link).Load(shortcut, 0);
+                var path = new StringBuilder(32768);
+                ((IShellLinkW)link).GetPath(path, path.Capacity, IntPtr.Zero, 0);
+                return path.ToString();
+            } finally {
+                Marshal.ReleaseComObject(link);
+            }
+        }
+    }
+}
+'@
+
 function Get-DefaultApp($Ext) {
     $choice = "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.$Ext\UserChoice"
     @([Microsoft.Win32.Registry]::GetValue($choice, 'ProgId', $null),
@@ -93,8 +127,10 @@ try {
         if ($entry.DisplayVersion -ne $version -or $entry.UninstallString.Trim('"') -ne $uninstaller) {
             throw 'Incorrect version or uninstall path in Installed apps.'
         }
-        $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-        if ($link.TargetPath -ne $app) { throw 'Incorrect Start menu target.' }
+        $target = [ViewerTest.Shortcut]::Target($shortcut)
+        if (!$target -or [IO.Path]::GetFullPath($target) -ne $app) {
+            throw "Incorrect Start menu target '$target'. Expected '$app'."
+        }
         $command = [Microsoft.Win32.Registry]::GetValue("$classes\$id\shell\open\command", '', $null)
         if ($command -ne ('"{0}" "%1"' -f $app)) { throw 'Incorrect Open with command.' }
         foreach ($file in Get-ChildItem -LiteralPath $payload -File) {
